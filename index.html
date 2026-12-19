@@ -39,7 +39,7 @@
       <p class="sub">A simple place to capture tasks and track what’s done.</p>
     </header>
     <section class="panel" aria-label="To-do list">
-      <p class="notice"><strong>Prototype:</strong> this first page is a front-end starting point. User accounts and secure server-side storage still need to be connected before it meets the full ATF brief.</p>
+      <p class="notice"><strong>Prototype:</strong> tasks are saved in this browser on this device. User accounts and secure server-side storage still need to be connected before it meets the full ATF brief.</p>
       <form id="task-form">
         <input id="task-input" type="text" maxlength="200" placeholder="What needs to get done?" aria-label="New task" required>
         <button type="submit">Add task</button>
@@ -50,36 +50,86 @@
     <footer>Built as an ATF team warm-up project.</footer>
   </main>
   <script>
+    const STORAGE_KEY = 'atf-todo-list-tasks-v1';
     const form = document.querySelector('#task-form');
     const input = document.querySelector('#task-input');
     const list = document.querySelector('#task-list');
     const empty = document.querySelector('#empty');
+    let tasks = [];
 
-    function updateEmpty() { empty.hidden = list.children.length > 0; }
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (error) {
+        alert('Your browser could not save the tasks. Check browser storage settings and try again.');
+      }
+    }
+
+    function renderTasks() {
+      list.replaceChildren();
+      tasks.forEach((task) => {
+        const item = document.createElement('li');
+        if (task.done) item.classList.add('done');
+
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.checked = task.done;
+        check.setAttribute('aria-label', 'Mark task as done');
+        check.addEventListener('change', () => {
+          task.done = check.checked;
+          saveTasks();
+          renderTasks();
+        });
+
+        const label = document.createElement('span');
+        label.textContent = task.text;
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'delete';
+        remove.textContent = 'Delete';
+        remove.setAttribute('aria-label', 'Delete task');
+        remove.addEventListener('click', () => {
+          tasks = tasks.filter((savedTask) => savedTask.id !== task.id);
+          saveTasks();
+          renderTasks();
+        });
+
+        item.append(check, label, remove);
+        list.append(item);
+      });
+      empty.hidden = tasks.length > 0;
+    }
+
+    try {
+      const savedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(savedTasks)) {
+        tasks = savedTasks.filter((task) =>
+          task && typeof task.id === 'string' &&
+          typeof task.text === 'string' &&
+          typeof task.done === 'boolean'
+        );
+      }
+    } catch (error) {
+      tasks = [];
+    }
+
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const value = input.value.trim();
       if (!value) return;
-      const item = document.createElement('li');
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.setAttribute('aria-label', 'Mark task as done');
-      const label = document.createElement('span');
-      label.textContent = value;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'delete';
-      remove.textContent = 'Delete';
-      remove.setAttribute('aria-label', 'Delete task');
-      check.addEventListener('change', () => item.classList.toggle('done', check.checked));
-      remove.addEventListener('click', () => { item.remove(); updateEmpty(); });
-      item.append(check, label, remove);
-      list.append(item);
+      tasks.push({
+        id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random(),
+        text: value,
+        done: false
+      });
+      saveTasks();
+      renderTasks();
       input.value = '';
       input.focus();
-      updateEmpty();
     });
-    updateEmpty();
+
+    renderTasks();
   </script>
 </body>
 </html>
