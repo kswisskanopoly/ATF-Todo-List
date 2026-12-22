@@ -138,6 +138,7 @@ async function loadTasks(){
 }
 async function addTask(){
  if(!currentUser)return;
+ if(!selectedListId){showStatus('Create a list before adding tasks.',true);return}
  const title=document.getElementById('taskInput').value.trim(),dueDate=document.getElementById('dueDate').value,priority=document.getElementById('priority').value;
  if(!title){showStatus('Please enter a task before adding.',true);document.getElementById('taskInput').focus();return}
  const button=document.getElementById('addButton');button.disabled=true;showStatus('Saving task...');
@@ -175,7 +176,7 @@ async function submitAuth(){
  button.disabled=false;
  if(result.error){showStatus('Account error: '+result.error.message,true);return}
  if(authMode==='signup'&&!result.data.session){showStatus('Account created. Check your email to confirm your address, then sign in.');return}
- if(result.data.user){currentUser=result.data.user;showWorkspace(currentUser);await loadTasks()}
+ if(result.data.user){currentUser=result.data.user;showWorkspace(currentUser);if(await loadLists())await loadTasks()}
 }
 function showWorkspace(user){
  currentUser=user;authPanel.hidden=true;workspace.hidden=false;
