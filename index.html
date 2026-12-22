@@ -131,8 +131,9 @@ function renderTasks(){
 }
 async function loadTasks(){
  if(!currentUser)return;
+ if(!selectedListId){tasks=[];renderTasks();showStatus('Create a list to start organising tasks.');return}
  showStatus('Loading your tasks...');
- const {data,error}=await db.from('tasks').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ const {data,error}=await db.from('tasks').select('*').eq('user_id',currentUser.id).eq('list_id',selectedListId).order('created_at',{ascending:false});
  if(error){showStatus('Database error: '+error.message,true);return}
  tasks=data||[];renderTasks();showStatus('Connected. Your private tasks loaded successfully.');
 }
