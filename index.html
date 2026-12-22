@@ -69,7 +69,19 @@ footer{text-align:center;color:#91a0ae;font-size:12px;padding:25px 10px 0}
 <div class="topbar"><div class="brand"><div class="logo" aria-hidden="true">✓</div><div><small>ATF Team Warm-Up Project</small><strong>Task Workspace</strong></div></div></div>
 <header class="hero"><div><div class="eyebrow">Plan · Focus · Achieve</div><h1>My To-Do List</h1><p class="subtitle">A simple place to capture tasks and track what's done.</p></div><div class="pill">● YOUR WORKSPACE</div></header>
 <main class="wrap">
-<div id="status" role="status" aria-live="polite">Connecting to your task database...</div>
+<div id="status" role="status" aria-live="polite">Sign in to access your tasks.</div>
+<section class="panel" id="authPanel" aria-label="Account access" style="max-width:460px;margin:0 auto 20px">
+<h2 id="authHeading">Sign in to your account</h2>
+<p class="panel-note">Use your email and password to access your private task workspace.</p>
+<label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com">
+<label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter your password">
+<button class="primary" id="authButton" type="button">Sign in</button>
+<button class="filter" id="authToggle" type="button" style="margin-top:10px">Need an account? Sign up</button>
+</section>
+<div id="workspace" hidden>
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+<span id="signedInAs" class="count-label"></span><button class="filter" id="signOutButton" type="button">Sign out</button>
+</div>
 <section class="stats" aria-label="Task statistics">
 <div class="stat"><div class="stat-top"><span>Total tasks</span><span class="stat-icon">▤</span></div><strong id="totalCount">0</strong></div>
 <div class="stat"><div class="stat-top"><span>In progress</span><span class="stat-icon">◷</span></div><strong id="pendingCount">0</strong></div>
@@ -91,6 +103,7 @@ footer{text-align:center;color:#91a0ae;font-size:12px;padding:25px 10px 0}
 </section>
 </div>
 <footer>ATF Team Warm-Up Project · Empowering African Learners Through AI</footer>
+</div>
 </main>
 <script>
 const SUPABASE_URL = 'https://japcegymivlglueyyayb.supabase.co';
@@ -98,7 +111,9 @@ const SUPABASE_KEY = 'sb_publishable_8n3Pc2e-6nHihBV8RNvbHg_nCYJPTjT';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const statusBox = document.getElementById('status');
 const taskList = document.getElementById('taskList');
-let tasks = [], activeFilter = 'all', searchTerm = '';
+const authPanel = document.getElementById('authPanel');
+const workspace = document.getElementById('workspace');
+let tasks = [], activeFilter = 'all', searchTerm = '', currentUser = null, authMode = 'signin';
 function showStatus(message,isError=false){statusBox.textContent=message;statusBox.classList.toggle('error',isError)}
 function updateStats(){const completed=tasks.filter(t=>t.completed).length;document.getElementById('totalCount').textContent=tasks.length;document.getElementById('pendingCount').textContent=tasks.length-completed;document.getElementById('completedCount').textContent=completed}
 function renderTasks(){
@@ -114,16 +129,91 @@ function renderTasks(){
   const actions=document.createElement('div');actions.className='task-actions';const edit=document.createElement('button');edit.type='button';edit.className='edit';edit.textContent='Edit';edit.addEventListener('click',()=>editTask(task.id,task.title));const del=document.createElement('button');del.type='button';del.className='delete';del.textContent='Delete';del.addEventListener('click',()=>deleteTask(task.id));actions.append(edit,del);row.append(check,main,actions);taskList.appendChild(row);
  });
 }
-async function loadTasks(){showStatus('Loading tasks...');const {data,error}=await db.from('tasks').select('*').order('created_at',{ascending:false});if(error){showStatus('Database error: '+error.message,true);return}tasks=data||[];renderTasks();showStatus('Connected. Tasks loaded successfully.')}
-async function addTask(){const title=document.getElementById('taskInput').value.trim(),dueDate=document.getElementById('dueDate').value,priority=document.getElementById('priority').value;if(!title){showStatus('Please enter a task before adding.',true);document.getElementById('taskInput').focus();return}const button=document.getElementById('addButton');button.disabled=true;showStatus('Saving task...');const {error}=await db.from('tasks').insert([{title,completed:false,due_date:dueDate||null,priority}]);button.disabled=false;if(error){showStatus('Could not save task: '+error.message,true);return}document.getElementById('taskInput').value='';document.getElementById('dueDate').value='';await loadTasks()}
-async function toggleTask(id,completed){showStatus('Updating task...');const {error}=await db.from('tasks').update({completed:!completed}).eq('id',id);if(error){showStatus('Update failed: '+error.message,true);return}await loadTasks()}
-async function editTask(id,oldTitle){const nextTitle=prompt('Edit your task:',oldTitle);if(nextTitle===null)return;const title=nextTitle.trim();if(!title){showStatus('Task title cannot be empty.',true);return}showStatus('Saving changes...');const {error}=await db.from('tasks').update({title}).eq('id',id);if(error){showStatus('Edit failed: '+error.message,true);return}await loadTasks()}
-async function deleteTask(id){if(!confirm('Are you sure you want to delete this task?'))return;showStatus('Deleting task...');const {error}=await db.from('tasks').delete().eq('id',id);if(error){showStatus('Delete failed: '+error.message,true);return}await loadTasks()}
+async function loadTasks(){
+ if(!currentUser)return;
+ showStatus('Loading your tasks...');
+ const {data,error}=await db.from('tasks').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){showStatus('Database error: '+error.message,true);return}
+ tasks=data||[];renderTasks();showStatus('Connected. Your private tasks loaded successfully.');
+}
+async function addTask(){
+ if(!currentUser)return;
+ const title=document.getElementById('taskInput').value.trim(),dueDate=document.getElementById('dueDate').value,priority=document.getElementById('priority').value;
+ if(!title){showStatus('Please enter a task before adding.',true);document.getElementById('taskInput').focus();return}
+ const button=document.getElementById('addButton');button.disabled=true;showStatus('Saving task...');
+ const {error}=await db.from('tasks').insert([{title,completed:false,due_date:dueDate||null,priority,user_id:currentUser.id}]);
+ button.disabled=false;if(error){showStatus('Could not save task: '+error.message,true);return}
+ document.getElementById('taskInput').value='';document.getElementById('dueDate').value='';await loadTasks();
+}
+async function toggleTask(id,completed){
+ if(!currentUser)return;
+ showStatus('Updating task...');
+ const {error}=await db.from('tasks').update({completed:!completed}).eq('id',id).eq('user_id',currentUser.id);
+ if(error){showStatus('Update failed: '+error.message,true);return}await loadTasks();
+}
+async function editTask(id,oldTitle){
+ if(!currentUser)return;
+ const nextTitle=prompt('Edit your task:',oldTitle);if(nextTitle===null)return;const title=nextTitle.trim();
+ if(!title){showStatus('Task title cannot be empty.',true);return}
+ showStatus('Saving changes...');
+ const {error}=await db.from('tasks').update({title}).eq('id',id).eq('user_id',currentUser.id);
+ if(error){showStatus('Edit failed: '+error.message,true);return}await loadTasks();
+}
+async function deleteTask(id){
+ if(!currentUser)return;
+ if(!confirm('Are you sure you want to delete this task?'))return;showStatus('Deleting task...');
+ const {error}=await db.from('tasks').delete().eq('id',id).eq('user_id',currentUser.id);
+ if(error){showStatus('Delete failed: '+error.message,true);return}await loadTasks();
+}
+async function submitAuth(){
+ const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ if(!email||!password){showStatus('Enter your email and password.',true);return}
+ const button=document.getElementById('authButton');button.disabled=true;
+ const result=authMode==='signin'
+  ? await db.auth.signInWithPassword({email,password})
+  : await db.auth.signUp({email,password});
+ button.disabled=false;
+ if(result.error){showStatus('Account error: '+result.error.message,true);return}
+ if(authMode==='signup'&&!result.data.session){showStatus('Account created. Check your email to confirm your address, then sign in.');return}
+ if(result.data.user){currentUser=result.data.user;showWorkspace(currentUser);await loadTasks()}
+}
+function showWorkspace(user){
+ currentUser=user;authPanel.hidden=true;workspace.hidden=false;
+ document.getElementById('signedInAs').textContent='Signed in: '+(user.email||'your account');
+}
+function showSignedOut(){
+ currentUser=null;tasks=[];renderTasks();workspace.hidden=true;authPanel.hidden=false;
+ document.getElementById('authPassword').value='';
+ showStatus('Please sign in to access your private tasks.');
+}
+document.getElementById('authButton').addEventListener('click',submitAuth);
+document.getElementById('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
+document.getElementById('authToggle').addEventListener('click',()=>{
+ authMode=authMode==='signin'?'signup':'signin';
+ document.getElementById('authHeading').textContent=authMode==='signin'?'Sign in to your account':'Create your account';
+ document.getElementById('authButton').textContent=authMode==='signin'?'Sign in':'Create account';
+ document.getElementById('authToggle').textContent=authMode==='signin'?'Need an account? Sign up':'Already have an account? Sign in';
+ document.getElementById('authPassword').setAttribute('autocomplete',authMode==='signin'?'current-password':'new-password');
+});
+document.getElementById('signOutButton').addEventListener('click',async()=>{
+ const {error}=await db.auth.signOut();if(error){showStatus('Sign out failed: '+error.message,true);return}showSignedOut();
+});
 document.getElementById('addButton').addEventListener('click',addTask);
 document.getElementById('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
 document.getElementById('searchInput').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();renderTasks()});
-document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{activeFilter=button.dataset.filter;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===button));renderTasks()}));
-loadTasks();
+document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{
+ if(!button.dataset.filter)return;activeFilter=button.dataset.filter;document.querySelectorAll('.filter[data-filter]').forEach(b=>b.classList.toggle('active',b===button));renderTasks()
+}));
+db.auth.onAuthStateChange((_event,session)=>{
+ if(session?.user){showWorkspace(session.user);loadTasks()}
+ else if(!currentUser){showSignedOut()}
+});
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+ if(error){showStatus('Could not check your sign-in session: '+error.message,true);return}
+ if(data.session?.user){showWorkspace(data.session.user);await loadTasks()}
+ else showSignedOut();
+})();
 </script>
 </body>
 </html>
