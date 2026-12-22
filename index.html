@@ -12,6 +12,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 button,input,select{font:inherit}
+button:disabled{opacity:.55;cursor:not-allowed}
 .topbar{background:linear-gradient(120deg,var(--navy),var(--navy2));color:#fff;padding:24px max(20px,calc((100% - 1060px)/2))}
 .brand{display:flex;align-items:center;gap:13px}
 .logo{width:44px;height:44px;border-radius:14px;background:#ffffff1c;display:grid;place-items:center;font-size:23px}
@@ -30,7 +31,13 @@ h1{font-size:clamp(27px,5vw,38px);line-height:1.1;margin:8px 0;color:var(--navy)
 .stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:650}
 .stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#eaf2f8;font-size:17px}
 .stat strong{display:block;font-size:30px;line-height:1;margin-top:12px;color:var(--navy)}
-.list-panel{margin-bottom:18px}.list-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end}.list-actions{display:flex;gap:8px;flex-wrap:wrap}.list-actions button{border:1px solid #d9e2ea;background:#f7f9fb;color:#31516b;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:800;cursor:pointer}.list-actions .danger{background:#fff0f0;color:#b42335;border-color:#ffd5d5}.layout{display:grid;grid-template-columns: minmax(280px,.82fr) minmax(0,1.5fr);gap:18px;align-items:start}
+.list-panel{margin-bottom:18px}
+.list-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.list-picker label{margin-top:0}
+.list-actions{display:flex;gap:8px;flex-wrap:wrap}
+.list-actions button{border:1px solid #d9e2ea;background:#f7f9fb;color:#31516b;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.list-actions .danger{background:#fff0f0;color:#b42335;border-color:#ffd5d5}
+.layout{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.5fr);gap:18px;align-items:start}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 3px 12px #17324d08}
 .panel h2{font-size:18px;color:var(--navy);margin:0 0 5px}
 .panel-note{color:var(--muted);font-size:13px;margin:0 0 18px}
@@ -38,7 +45,7 @@ label{display:block;font-size:12px;font-weight:750;color:#43566b;margin:13px 0 7
 input,select{width:100%;min-width:0;border:1px solid #d9e2ea;border-radius:10px;padding:12px 13px;background:#fff;color:var(--ink);outline:none}
 input:focus,select:focus{border-color:#14b8a6;box-shadow:0 0 0 3px #14b8a61c}
 .primary{width:100%;border:0;border-radius:10px;background:var(--teal);color:#073b3a;font-weight:850;padding:13px;margin-top:18px;cursor:pointer}
-.primary:hover{filter:brightness(.96)}button:disabled{opacity:.55;cursor:wait}
+.primary:hover{filter:brightness(.96)}
 .tasks-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .tasks-head h2{margin:0}
 .count-label{font-size:12px;color:var(--muted);font-weight:700}
@@ -61,7 +68,8 @@ input:focus,select:focus{border-color:#14b8a6;box-shadow:0 0 0 3px #14b8a61c}
 .empty{text-align:center;color:var(--muted);padding:35px 12px;font-size:13px}
 .empty-icon{font-size:30px;display:block;margin-bottom:9px}
 footer{text-align:center;color:#91a0ae;font-size:12px;padding:25px 10px 0}
-@media(max-width:720px){.layout{grid-template-columns:1fr}.hero{margin-top:22px}.topbar{padding:18px 20px}.panel{padding:18px}}
+[hidden]{display:none!important}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.hero{margin-top:22px}.topbar{padding:18px 20px}.panel{padding:18px}.list-controls{grid-template-columns:1fr}.list-actions button{flex:1}}
 @media(max-width:480px){.wrap,.hero{padding-left:13px;padding-right:13px}.stats{gap:8px}.stat{padding:13px 10px}.stat strong{font-size:25px}.stat-top{font-size:11px}.stat-icon{width:29px;height:29px}.pill{font-size:10px;padding:7px 9px}.task{align-items:flex-start;flex-wrap:wrap}.task-main{padding-top:1px}.task-actions{width:100%;padding-left:31px}.task-actions button{flex:1}.tasks-head{align-items:flex-start}}
 </style>
 </head>
@@ -87,47 +95,101 @@ footer{text-align:center;color:#91a0ae;font-size:12px;padding:25px 10px 0}
 <div class="stat"><div class="stat-top"><span>Pending</span><span class="stat-icon">◷</span></div><strong id="pendingCount">0</strong></div>
 <div class="stat"><div class="stat-top"><span>Completed</span><span class="stat-icon">✓</span></div><strong id="completedCount">0</strong></div>
 </section>
+<section class="panel list-panel" aria-label="Task list management">
+<h2>My task lists</h2>
+<p class="panel-note">Create separate lists for different projects, goals or responsibilities.</p>
+<div class="list-controls">
+<div class="list-picker"><label for="listSelect">Choose a list</label><select id="listSelect" disabled><option value="">Loading lists...</option></select></div>
+<div class="list-actions">
+<button id="createListButton" type="button">＋ New list</button>
+<button id="renameListButton" type="button" disabled>Rename</button>
+<button id="deleteListButton" class="danger" type="button" disabled>Delete list</button>
+</div>
+</div>
+</section>
 <div class="layout">
 <section class="panel" aria-label="Add a task">
 <h2>Add a new task</h2><p class="panel-note">Break your goals into clear next steps.</p>
-<label for="taskInput">Task description</label><input id="taskInput" type="text" maxlength="250" placeholder="What do you need to do?">
-<label for="dueDate">Due date</label><input id="dueDate" type="date">
-<label for="priority">Priority level</label><select id="priority"><option value="low">Low priority</option><option value="medium" selected>Medium priority</option><option value="high">High priority</option></select>
-<button class="primary" id="addButton" type="button">＋ Add task</button>
+<label for="taskInput">Task description</label><input id="taskInput" type="text" maxlength="250" placeholder="What do you need to do?" disabled>
+<label for="dueDate">Due date</label><input id="dueDate" type="date" disabled>
+<label for="priority">Priority level</label><select id="priority" disabled><option value="low">Low priority</option><option value="medium" selected>Medium priority</option><option value="high">High priority</option></select>
+<button class="primary" id="addButton" type="button" disabled>＋ Add task</button>
 </section>
 <section class="panel" aria-label="Your tasks">
 <div class="tasks-head"><h2>My tasks</h2><span class="count-label" id="visibleCount">0 tasks</span></div>
-<input class="search" id="searchInput" type="search" placeholder="⌕  Search tasks..." aria-label="Search tasks">
+<input class="search" id="searchInput" type="search" placeholder="⌕  Search tasks..." aria-label="Search tasks" disabled>
 <nav class="filters" aria-label="Filter tasks"><button class="filter active" data-filter="all" type="button">All tasks</button><button class="filter" data-filter="pending" type="button">Pending</button><button class="filter" data-filter="completed" type="button">Completed</button></nav>
-<div id="taskList"><p class="empty">Loading your tasks...</p></div>
+<div id="taskList"><p class="empty">Choose or create a list to view tasks.</p></div>
 </section>
 </div>
 <footer>ATF Team Warm-Up Project · Empowering African Learners Through AI</footer>
 </div>
 </main>
 <script>
+'use strict';
 const SUPABASE_URL = 'https://japcegymivlglueyyayb.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8n3Pc2e-6nHihBV8RNvbHg_nCYJPTjT';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const statusBox = document.getElementById('status');
-const taskList = document.getElementById('taskList');
-const authPanel = document.getElementById('authPanel');
-const workspace = document.getElementById('workspace');
-let tasks = [], taskLists = [], selectedListId = null, activeFilter = 'all', searchTerm = '', currentUser = null, authMode = 'signin';
+const $ = id => document.getElementById(id);
+const statusBox = $('status'), taskList = $('taskList'), authPanel = $('authPanel'), workspace = $('workspace');
+let tasks = [], taskLists = [], selectedListId = null, activeFilter = 'all', searchTerm = '', currentUser = null, authMode = 'signin', loadingLists = false;
+
 function showStatus(message,isError=false){statusBox.textContent=message;statusBox.classList.toggle('error',isError)}
-function updateStats(){const completed=tasks.filter(t=>t.completed).length;document.getElementById('totalCount').textContent=tasks.length;document.getElementById('pendingCount').textContent=tasks.length-completed;document.getElementById('completedCount').textContent=completed}
+function setListButtons(){
+ const hasList=!!selectedListId;
+ $('listSelect').disabled=taskLists.length===0;
+ $('renameListButton').disabled=!hasList;
+ $('deleteListButton').disabled=!hasList;
+ $('taskInput').disabled=!hasList;$('dueDate').disabled=!hasList;$('priority').disabled=!hasList;$('addButton').disabled=!hasList;$('searchInput').disabled=!hasList;
+}
+function updateStats(){
+ const completed=tasks.filter(t=>t.completed).length;
+ $('totalCount').textContent=tasks.length;$('pendingCount').textContent=tasks.length-completed;$('completedCount').textContent=completed;
+}
+function renderLists(){
+ const select=$('listSelect');select.replaceChildren();
+ if(!taskLists.length){const option=document.createElement('option');option.value='';option.textContent='No lists yet — create one';select.appendChild(option);selectedListId=null}
+ else{
+  taskLists.forEach(list=>{const option=document.createElement('option');option.value=list.id;option.textContent=list.name;option.selected=list.id===selectedListId;select.appendChild(option)});
+  if(!taskLists.some(list=>list.id===selectedListId))selectedListId=taskLists[0].id;
+  select.value=selectedListId;
+ }
+ setListButtons();
+}
 function renderTasks(){
  updateStats();taskList.replaceChildren();
- const visible=tasks.filter(task=>{const match=activeFilter==='all'||(activeFilter==='completed'&&task.completed)||(activeFilter==='pending'&&!task.completed);return match&&(task.title||'').toLowerCase().includes(searchTerm)});
- document.getElementById('visibleCount').textContent=visible.length+' task'+(visible.length===1?'':'s');
- if(!visible.length){const p=document.createElement('p');p.className='empty';const icon=document.createElement('span');icon.className='empty-icon';icon.textContent=tasks.length?'⌕':'✓';p.append(icon,document.createTextNode(tasks.length?'No tasks match this view.':'No tasks yet. Add your first task.'));taskList.appendChild(p);return}
+ const visible=tasks.filter(task=>{
+  const matchesFilter=activeFilter==='all'||(activeFilter==='completed'&&task.completed)||(activeFilter==='pending'&&!task.completed);
+  return matchesFilter&&(task.title||'').toLowerCase().includes(searchTerm);
+ });
+ $('visibleCount').textContent=visible.length+' task'+(visible.length===1?'':'s');
+ if(!visible.length){
+  const p=document.createElement('p');p.className='empty';const icon=document.createElement('span');icon.className='empty-icon';icon.textContent=tasks.length?'⌕':'✓';
+  p.append(icon,document.createTextNode(tasks.length?'No tasks match this view.':'No tasks in this list yet. Add your first task.'));taskList.appendChild(p);return;
+ }
  visible.forEach(task=>{
   const row=document.createElement('article');row.className='task'+(task.completed?' done':'');
   const check=document.createElement('input');check.type='checkbox';check.className='task-check';check.checked=!!task.completed;check.setAttribute('aria-label','Mark task '+(task.completed?'pending':'completed'));check.addEventListener('change',()=>toggleTask(task.id,task.completed));
   const main=document.createElement('div');main.className='task-main';const title=document.createElement('div');title.className='task-title';title.textContent=task.title;
-  const details=document.createElement('div');details.className='task-details';const priority=document.createElement('span');priority.className='priority '+(task.priority||'medium');priority.textContent=(task.priority||'medium')+' priority';const due=document.createElement('span');due.textContent='Due: '+(task.due_date||'Not set');details.append(priority,due);main.append(title,details);
-  const actions=document.createElement('div');actions.className='task-actions';const edit=document.createElement('button');edit.type='button';edit.className='edit';edit.textContent='Edit';edit.addEventListener('click',()=>editTask(task.id,task.title));const del=document.createElement('button');del.type='button';del.className='delete';del.textContent='Delete';del.addEventListener('click',()=>deleteTask(task.id));actions.append(edit,del);row.append(check,main,actions);taskList.appendChild(row);
+  const details=document.createElement('div');details.className='task-details';const priority=document.createElement('span');priority.className='priority '+(task.priority||'medium');priority.textContent=(task.priority||'medium')+' priority';
+  const due=document.createElement('span');due.textContent='Due: '+(task.due_date||'Not set');details.append(priority,due);main.append(title,details);
+  const actions=document.createElement('div');actions.className='task-actions';
+  const edit=document.createElement('button');edit.type='button';edit.className='edit';edit.textContent='Edit';edit.addEventListener('click',()=>editTask(task.id,task.title));
+  const del=document.createElement('button');del.type='button';del.className='delete';del.textContent='Delete';del.addEventListener('click',()=>deleteTask(task.id));
+  actions.append(edit,del);row.append(check,main,actions);taskList.appendChild(row);
  });
+}
+async function loadLists(){
+ if(!currentUser)return false;
+ loadingLists=true;showStatus('Loading your task lists...');
+ const {data,error}=await db.from('task_lists').select('id,name,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:true});
+ loadingLists=false;
+ if(error){showStatus('Could not load task lists: '+error.message,true);return false}
+ taskLists=data||[];
+ if(!taskLists.some(list=>list.id===selectedListId))selectedListId=taskLists[0]?.id||null;
+ renderLists();
+ if(!taskLists.length){tasks=[];renderTasks();showStatus('Create your first list to start organising tasks.');return true}
+ return true;
 }
 async function loadTasks(){
  if(!currentUser)return;
@@ -138,107 +200,118 @@ async function loadTasks(){
  tasks=data||[];renderTasks();showStatus('Connected. Your private tasks loaded successfully.');
 }
 async function addTask(){
- if(!currentUser)return;
- if(!selectedListId){showStatus('Create a list before adding tasks.',true);return}
- const title=document.getElementById('taskInput').value.trim(),dueDate=document.getElementById('dueDate').value,priority=document.getElementById('priority').value;
- if(!title){showStatus('Please enter a task before adding.',true);document.getElementById('taskInput').focus();return}
- const button=document.getElementById('addButton');button.disabled=true;showStatus('Saving task...');
+ if(!currentUser||!selectedListId)return;
+ const title=$('taskInput').value.trim(),dueDate=$('dueDate').value,priority=$('priority').value;
+ if(!title){showStatus('Please enter a task before adding.',true);$('taskInput').focus();return}
+ const button=$('addButton');button.disabled=true;showStatus('Saving task...');
  const {error}=await db.from('tasks').insert([{title,completed:false,due_date:dueDate||null,priority,user_id:currentUser.id,list_id:selectedListId}]);
  button.disabled=false;if(error){showStatus('Could not save task: '+error.message,true);return}
- document.getElementById('taskInput').value='';document.getElementById('dueDate').value='';await loadTasks();
+ $('taskInput').value='';$('dueDate').value='';await loadTasks();
 }
 async function toggleTask(id,completed){
- if(!currentUser)return;
- showStatus('Updating task...');
- const {error}=await db.from('tasks').update({completed:!completed}).eq('id',id).eq('user_id',currentUser.id);
- if(error){showStatus('Update failed: '+error.message,true);return}await loadTasks();
+ if(!currentUser)return;showStatus('Updating task...');
+ const {error}=await db.from('tasks').update({completed:!completed}).eq('id',id).eq('user_id',currentUser.id).eq('list_id',selectedListId);
+ if(error){showStatus('Update failed: '+error.message,true);await loadTasks();return}await loadTasks();
 }
 async function editTask(id,oldTitle){
- if(!currentUser)return;
- const nextTitle=prompt('Edit your task:',oldTitle);if(nextTitle===null)return;const title=nextTitle.trim();
+ if(!currentUser)return;const nextTitle=prompt('Edit your task:',oldTitle);if(nextTitle===null)return;const title=nextTitle.trim();
  if(!title){showStatus('Task title cannot be empty.',true);return}
+ if(title.length>250){showStatus('Task titles must be 250 characters or fewer.',true);return}
  showStatus('Saving changes...');
- const {error}=await db.from('tasks').update({title}).eq('id',id).eq('user_id',currentUser.id);
+ const {error}=await db.from('tasks').update({title}).eq('id',id).eq('user_id',currentUser.id).eq('list_id',selectedListId);
  if(error){showStatus('Edit failed: '+error.message,true);return}await loadTasks();
 }
 async function deleteTask(id){
- if(!currentUser)return;
- if(!confirm('Are you sure you want to delete this task?'))return;showStatus('Deleting task...');
- const {error}=await db.from('tasks').delete().eq('id',id).eq('user_id',currentUser.id);
+ if(!currentUser||!confirm('Are you sure you want to delete this task?'))return;
+ showStatus('Deleting task...');
+ const {error}=await db.from('tasks').delete().eq('id',id).eq('user_id',currentUser.id).eq('list_id',selectedListId);
  if(error){showStatus('Delete failed: '+error.message,true);return}await loadTasks();
 }
+async function createList(){
+ if(!currentUser)return;
+ const name=prompt('Enter a name for your new list:');if(name===null)return;const clean=name.trim();
+ if(!clean){showStatus('List name cannot be empty.',true);return}
+ if(clean.length>60){showStatus('List names must be 60 characters or fewer.',true);return}
+ if(taskLists.some(list=>list.name.toLowerCase()===clean.toLowerCase())){showStatus('A list with that name already exists.',true);return}
+ const button=$('createListButton');button.disabled=true;showStatus('Creating list...');
+ const {data,error}=await db.from('task_lists').insert([{name:clean,user_id:currentUser.id}]).select('id,name,created_at').single();
+ button.disabled=false;if(error){showStatus('Could not create list: '+error.message,true);return}
+ taskLists.push(data);selectedListId=data.id;renderLists();await loadTasks();showStatus('List created successfully.');
+}
+async function renameList(){
+ if(!currentUser)return;const list=taskLists.find(item=>item.id===selectedListId);if(!list)return;
+ const name=prompt('Enter a new name for "'+list.name+'":',list.name);if(name===null)return;const clean=name.trim();
+ if(!clean){showStatus('List name cannot be empty.',true);return}
+ if(clean.length>60){showStatus('List names must be 60 characters or fewer.',true);return}
+ if(taskLists.some(item=>item.id!==list.id&&item.name.toLowerCase()===clean.toLowerCase())){showStatus('A list with that name already exists.',true);return}
+ showStatus('Renaming list...');
+ const {data,error}=await db.from('task_lists').update({name:clean}).eq('id',list.id).eq('user_id',currentUser.id).select('id,name,created_at').single();
+ if(error){showStatus('Could not rename list: '+error.message,true);return}
+ Object.assign(list,data);renderLists();showStatus('List renamed successfully.');
+}
+async function deleteList(){
+ if(!currentUser)return;const list=taskLists.find(item=>item.id===selectedListId);if(!list)return;
+ const {count,error:countError}=await db.from('tasks').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('list_id',list.id);
+ if(countError){showStatus('Could not check list tasks: '+countError.message,true);return}
+ const taskCount=count||0;
+ const message='Delete the list "'+list.name+'" and its '+taskCount+' task(s)? This cannot be undone.';
+ if(!confirm(message))return;
+ showStatus('Deleting list...');
+ // Remove its tasks first so this works even when the database foreign key is not configured to cascade.
+ const {error:tasksError}=await db.from('tasks').delete().eq('user_id',currentUser.id).eq('list_id',list.id);
+ if(tasksError){showStatus('Could not delete the list tasks: '+tasksError.message,true);return}
+ const {error}=await db.from('task_lists').delete().eq('id',list.id).eq('user_id',currentUser.id);
+ if(error){showStatus('Tasks were deleted, but the list could not be deleted: '+error.message,true);await loadLists();await loadTasks();return}
+ taskLists=taskLists.filter(item=>item.id!==list.id);selectedListId=taskLists[0]?.id||null;renderLists();await loadTasks();showStatus('List and its tasks deleted successfully.');
+}
 async function submitAuth(){
- const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
  if(!email||!password){showStatus('Enter your email and password.',true);return}
- const button=document.getElementById('authButton');button.disabled=true;
- const result=authMode==='signin'
-  ? await db.auth.signInWithPassword({email,password})
-  : await db.auth.signUp({email,password});
+ if(password.length<6){showStatus('Password must contain at least 6 characters.',true);return}
+ const button=$('authButton');button.disabled=true;showStatus(authMode==='signin'?'Signing in...':'Creating your account...');
+ const result=authMode==='signin'?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});
  button.disabled=false;
  if(result.error){showStatus('Account error: '+result.error.message,true);return}
  if(authMode==='signup'&&!result.data.session){showStatus('Account created. Check your email to confirm your address, then sign in.');return}
- if(result.data.user){currentUser=result.data.user;showWorkspace(currentUser);if(await loadLists())await loadTasks()}
+ if(result.data.user){showWorkspace(result.data.user);if(await loadLists())await loadTasks()}
 }
 function showWorkspace(user){
- currentUser=user;authPanel.hidden=true;workspace.hidden=false;
- document.getElementById('signedInAs').textContent='Signed in: '+(user.email||'your account');
+ currentUser=user;authPanel.hidden=true;workspace.hidden=false;$('signedInAs').textContent='Signed in: '+(user.email||'your account');
 }
 function showSignedOut(){
  currentUser=null;tasks=[];taskLists=[];selectedListId=null;renderLists();renderTasks();workspace.hidden=true;authPanel.hidden=false;
- document.getElementById('authPassword').value='';
- showStatus('Please sign in to access your private tasks.');
+ $('authPassword').value='';showStatus('Please sign in to access your private tasks.');
 }
-document.getElementById('authButton').addEventListener('click',submitAuth);
-document.getElementById('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
-document.getElementById('authToggle').addEventListener('click',()=>{
+$('authButton').addEventListener('click',submitAuth);
+$('authPassword').addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
+$('authToggle').addEventListener('click',()=>{
  authMode=authMode==='signin'?'signup':'signin';
- document.getElementById('authHeading').textContent=authMode==='signin'?'Sign in to your account':'Create your account';
- document.getElementById('authButton').textContent=authMode==='signin'?'Sign in':'Create account';
- document.getElementById('authToggle').textContent=authMode==='signin'?'Need an account? Sign up':'Already have an account? Sign in';
- document.getElementById('authPassword').setAttribute('autocomplete',authMode==='signin'?'current-password':'new-password');
+ $('authHeading').textContent=authMode==='signin'?'Sign in to your account':'Create your account';
+ $('authButton').textContent=authMode==='signin'?'Sign in':'Create account';
+ $('authToggle').textContent=authMode==='signin'?'Need an account? Sign up':'Already have an account? Sign in';
+ $('authPassword').setAttribute('autocomplete',authMode==='signin'?'current-password':'new-password');
 });
-document.getElementById('listSelect').addEventListener('change',async e=>{selectedListId=e.target.value;await loadTasks()});
-document.getElementById('createListButton').addEventListener('click',async()=>{
- const name=prompt('Enter a name for your new list:');if(name===null)return;
- const clean=name.trim();if(!clean){showStatus('List name cannot be empty.',true);return}
- if(clean.length>60){showStatus('List names must be 60 characters or fewer.',true);return}
- if(taskLists.some(list=>list.name.toLowerCase()===clean.toLowerCase())){showStatus('A list with that name already exists.',true);return}
- const {data,error}=await db.from('task_lists').insert([{name:clean,user_id:currentUser.id}]).select().single();
- if(error){showStatus('Could not create list: '+error.message,true);return}
- taskLists.push(data);selectedListId=data.id;renderLists();await loadTasks();showStatus('List created successfully.');
-});
-document.getElementById('renameListButton').addEventListener('click',async()=>{
- const list=taskLists.find(item=>item.id===selectedListId);if(!list)return;
- const name=prompt('Enter a new name for "'+list.name+'":',list.name);if(name===null)return;
- const clean=name.trim();if(!clean){showStatus('List name cannot be empty.',true);return}
- if(clean.length>60){showStatus('List names must be 60 characters or fewer.',true);return}
- if(taskLists.some(item=>item.id!==list.id&&item.name.toLowerCase()===clean.toLowerCase())){showStatus('A list with that name already exists.',true);return}
- const {error}=await db.from('task_lists').update({name:clean}).eq('id',list.id).eq('user_id',currentUser.id);
- if(error){showStatus('Could not rename list: '+error.message,true);return}
- list.name=clean;renderLists();showStatus('List renamed successfully.');
-});
-document.getElementById('deleteListButton').addEventListener('click',async()=>{
- const list=taskLists.find(item=>item.id===selectedListId);if(!list)return;
- const {count,error:countError}=await db.from('tasks').select('id',{count:'exact',head:true}).eq('user_id',currentUser.id).eq('list_id',list.id);
- if(countError){showStatus('Could not check list tasks: '+countError.message,true);return}
- const message='Delete the list "'+list.name+'" and its '+(count||0)+' task(s)? This cannot be undone.';
- if(!confirm(message))return;
- const {error}=await db.from('task_lists').delete().eq('id',list.id).eq('user_id',currentUser.id);
- if(error){showStatus('Could not delete list: '+error.message,true);return}
- taskLists=taskLists.filter(item=>item.id!==list.id);selectedListId=taskLists[0]?.id||null;renderLists();await loadTasks();showStatus('List deleted.');
-});
-document.getElementById('signOutButton').addEventListener('click',async()=>{
+$('listSelect').addEventListener('change',async e=>{selectedListId=e.target.value||null;await loadTasks()});
+$('createListButton').addEventListener('click',createList);
+$('renameListButton').addEventListener('click',renameList);
+$('deleteListButton').addEventListener('click',deleteList);
+$('signOutButton').addEventListener('click',async()=>{
  const {error}=await db.auth.signOut();if(error){showStatus('Sign out failed: '+error.message,true);return}showSignedOut();
 });
-document.getElementById('addButton').addEventListener('click',addTask);
-document.getElementById('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
-document.getElementById('searchInput').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();renderTasks()});
-document.querySelectorAll('.filter').forEach(button=>button.addEventListener('click',()=>{
- if(!button.dataset.filter)return;activeFilter=button.dataset.filter;document.querySelectorAll('.filter[data-filter]').forEach(b=>b.classList.toggle('active',b===button));renderTasks()
+$('addButton').addEventListener('click',addTask);
+$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+$('searchInput').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLowerCase();renderTasks()});
+document.querySelectorAll('.filter[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+ activeFilter=button.dataset.filter;document.querySelectorAll('.filter[data-filter]').forEach(b=>b.classList.toggle('active',b===button));renderTasks();
 }));
-db.auth.onAuthStateChange((_event,session)=>{
- if(session?.user){showWorkspace(session.user);(async()=>{if(await loadLists())await loadTasks()})()}
- else if(!currentUser){showSignedOut()}
+let authEventHandled=false;
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='INITIAL_SESSION')return;
+ if(session?.user){
+  currentUser=session.user;showWorkspace(session.user);
+  // Defer Supabase calls until after the auth callback completes.
+  setTimeout(async()=>{if(await loadLists())await loadTasks()},0);
+ }else if(event==='SIGNED_OUT'){showSignedOut()}
 });
 (async()=>{
  const {data,error}=await db.auth.getSession();
