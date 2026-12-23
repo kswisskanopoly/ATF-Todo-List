@@ -1,6 +1,6 @@
 # ATF Team Warm-Up – To-Do List Web App
 
-A responsive, account-based task manager built for the **African Technology Forum (ATF) Team Warm-Up** challenge. The project demonstrates practical web development, task organisation, authentication, database integration, and deployment.
+A responsive task-management web app created for the **African Technology Forum (ATF) Team Warm-Up** challenge. This project puts the warm-up purpose first: practise building, connecting, testing, and deploying a useful web application.
 
 Users can create an account, organise work into named lists, and add, search, filter, edit, complete, and delete tasks.
 
@@ -13,7 +13,18 @@ The aim of this warm-up project is to practise building and deploying a useful w
 - Database design and persistent data storage.
 - Secure access to user-owned records.
 - GitHub collaboration, version control, and deployment.
-- Testing and documenting a working application.
+- Testing, troubleshooting, and documenting a working application.
+
+## ATF warm-up learning outcomes
+
+This project demonstrates a practical development workflow:
+
+1. Identify a simple user need: capturing tasks and tracking their completion.
+2. Build a browser-based interface that works on desktop and mobile screens.
+3. Connect the frontend to Supabase for authentication and persistent data.
+4. Organise tasks into separate lists to support different activities or projects.
+5. Use GitHub for source-code management and GitHub Pages for public deployment.
+6. Verify that task creation and database storage work, then document the project clearly.
 
 ## Live application
 
@@ -22,6 +33,18 @@ The aim of this warm-up project is to practise building and deploying a useful w
 ## Source repository
 
 **GitHub:** https://github.com/kswisskanopoly/ATF-Todo-List
+
+## Quick application walkthrough
+
+1. Open the live application using the deployment link above.
+2. Create an account or sign in using the app's authentication screen.
+3. Create a task list for a project, activity, or personal goal.
+4. Add a task and, where useful, set its due date and priority.
+5. Mark the task as completed when the work is done.
+6. Use search and status filters to find tasks.
+7. Sign in again to check that saved tasks remain available to the account.
+
+Use a test account and non-sensitive sample tasks when demonstrating the app.
 
 ## Features
 
@@ -50,6 +73,19 @@ The aim of this warm-up project is to practise building and deploying a useful w
 3. The user creates task lists to organise different activities or projects.
 4. Tasks can be added, assigned due dates and priorities, searched, filtered, edited, completed, or deleted.
 5. Supabase stores the data so it remains available when the user signs in again.
+
+## Testing and current project status
+
+The public GitHub Pages deployment is available. Task creation and storage in the connected Supabase database have been tested successfully.
+
+Suggested checks when reviewing a new update:
+
+- Open the live deployment and confirm that the page loads.
+- Register or sign in with a test account.
+- Create a task list and add a sample task.
+- Refresh the page and confirm that saved data is still available.
+- Test task completion, editing, deletion, search, and filters.
+- Check the layout on both a mobile phone and a desktop browser.
 
 ## Hosting and deployment
 
