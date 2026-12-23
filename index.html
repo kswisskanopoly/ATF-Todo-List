@@ -182,7 +182,7 @@ function renderTasks(){
 async function loadLists(){
  if(!currentUser)return false;
  loadingLists=true;showStatus('Loading your task lists...');
- const {data,error}=await db.from('task_lists').select('id,name,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:true});
+ const {data,error}=await db.from('lists').select('id,name,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:true});
  loadingLists=false;
  if(error){showStatus('Could not load task lists: '+error.message,true);return false}
  taskLists=data||[];
@@ -234,7 +234,7 @@ async function createList(){
  if(clean.length>60){showStatus('List names must be 60 characters or fewer.',true);return}
  if(taskLists.some(list=>list.name.toLowerCase()===clean.toLowerCase())){showStatus('A list with that name already exists.',true);return}
  const button=$('createListButton');button.disabled=true;showStatus('Creating list...');
- const {data,error}=await db.from('task_lists').insert([{name:clean,user_id:currentUser.id}]).select('id,name,created_at').single();
+ const {data,error}=await db.from('lists').insert([{name:clean,user_id:currentUser.id}]).select('id,name,created_at').single();
  button.disabled=false;if(error){showStatus('Could not create list: '+error.message,true);return}
  taskLists.push(data);selectedListId=data.id;renderLists();await loadTasks();showStatus('List created successfully.');
 }
@@ -245,7 +245,7 @@ async function renameList(){
  if(clean.length>60){showStatus('List names must be 60 characters or fewer.',true);return}
  if(taskLists.some(item=>item.id!==list.id&&item.name.toLowerCase()===clean.toLowerCase())){showStatus('A list with that name already exists.',true);return}
  showStatus('Renaming list...');
- const {data,error}=await db.from('task_lists').update({name:clean}).eq('id',list.id).eq('user_id',currentUser.id).select('id,name,created_at').single();
+ const {data,error}=await db.from('lists').update({name:clean}).eq('id',list.id).eq('user_id',currentUser.id).select('id,name,created_at').single();
  if(error){showStatus('Could not rename list: '+error.message,true);return}
  Object.assign(list,data);renderLists();showStatus('List renamed successfully.');
 }
@@ -260,7 +260,7 @@ async function deleteList(){
  // Remove its tasks first so this works even when the database foreign key is not configured to cascade.
  const {error:tasksError}=await db.from('tasks').delete().eq('user_id',currentUser.id).eq('list_id',list.id);
  if(tasksError){showStatus('Could not delete the list tasks: '+tasksError.message,true);return}
- const {error}=await db.from('task_lists').delete().eq('id',list.id).eq('user_id',currentUser.id);
+ const {error}=await db.from('lists').delete().eq('id',list.id).eq('user_id',currentUser.id);
  if(error){showStatus('Tasks were deleted, but the list could not be deleted: '+error.message,true);await loadLists();await loadTasks();return}
  taskLists=taskLists.filter(item=>item.id!==list.id);selectedListId=taskLists[0]?.id||null;renderLists();await loadTasks();showStatus('List and its tasks deleted successfully.');
 }
