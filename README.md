@@ -1,6 +1,27 @@
 # ATF Team Warm-Up – To-Do List Web App
 
-A responsive, account-based task manager built for the ATF Team Warm-Up challenge. Users can create an account, organise work into named lists, and add, search, filter, edit, complete, and delete tasks.
+A responsive, account-based task manager built for the **African Technology Forum (ATF) Team Warm-Up** challenge. The project demonstrates practical web development, task organisation, authentication, database integration, and deployment.
+
+Users can create an account, organise work into named lists, and add, search, filter, edit, complete, and delete tasks.
+
+## Project purpose
+
+The aim of this warm-up project is to practise building and deploying a useful web application while strengthening practical skills in:
+
+- Frontend development with HTML, CSS, and JavaScript.
+- User authentication and account-based access.
+- Database design and persistent data storage.
+- Secure access to user-owned records.
+- GitHub collaboration, version control, and deployment.
+- Testing and documenting a working application.
+
+## Live application
+
+**Deployment URL:** https://kswisskanopoly.github.io/ATF-Todo-List/
+
+## Source repository
+
+**GitHub:** https://github.com/kswisskanopoly/ATF-Todo-List
 
 ## Features
 
@@ -15,26 +36,27 @@ A responsive, account-based task manager built for the ATF Team Warm-Up challeng
 
 ## Technology stack
 
-- HTML5 for page structure.
-- CSS3 for styling and responsive breakpoints.
-- Vanilla JavaScript for application logic and browser interactions.
-- Supabase JavaScript client v2 (loaded from jsDelivr) for authentication and PostgreSQL data storage.
-- Supabase Row Level Security (RLS) policies to restrict task-list records to their owner.
-- GitHub Pages for static hosting and deployment.
+- **HTML5** for page structure.
+- **CSS3** for styling and responsive breakpoints.
+- **Vanilla JavaScript** for application logic and browser interactions.
+- **Supabase JavaScript client v2** (loaded from jsDelivr) for authentication and PostgreSQL data storage.
+- **Supabase Row Level Security (RLS)** policies to restrict task-list records to their owner.
+- **GitHub Pages** for static hosting and deployment.
 
-## Live application
+## How the app works
 
-https://kswisskanopoly.github.io/ATF-Todo-List/
-
-## Repository
-
-https://github.com/kswisskanopoly/ATF-Todo-List
+1. A user registers or signs in with an email address and password.
+2. The app loads the task lists and tasks belonging to that authenticated account.
+3. The user creates task lists to organise different activities or projects.
+4. Tasks can be added, assigned due dates and priorities, searched, filtered, edited, completed, or deleted.
+5. Supabase stores the data so it remains available when the user signs in again.
 
 ## Hosting and deployment
 
 The application is hosted as a static GitHub Pages site from the repository's `main` branch. The entry point is `index.html`; no build step or server-side runtime is required.
 
 To publish changes:
+
 1. Commit or merge the updated files to `main`.
 2. In GitHub, open **Settings → Pages** and confirm the source is the `main` branch and `/(root)` folder.
 3. Wait for the Pages deployment to complete.
@@ -55,6 +77,14 @@ The existing `public.tasks` table is expected to contain the columns used by the
 
 The Supabase project URL and publishable key in the frontend are public client configuration, not privileged secrets. Database security must be enforced by RLS, not by hiding the publishable key.
 
+## Security and privacy
+
+- Users should only be able to access their own task records.
+- Supabase Row Level Security policies are an essential part of the application's data protection.
+- Never commit passwords, service-role keys, private API keys, or other privileged credentials to this public repository.
+- The frontend publishable/anon key is intended for client-side use; it must be protected by correctly configured database permissions and RLS.
+- Use test accounts and non-sensitive sample tasks when demonstrating the application.
+
 ## Known issues and limitations
 
 - A Supabase project and the SQL migration are required; the app does not provide offline or local-only storage.
@@ -62,6 +92,17 @@ The Supabase project URL and publishable key in the frontend are public client c
 - The app uses browser prompt/confirm dialogs for renaming, creating, and confirming deletion of lists/tasks.
 - GitHub Pages serves a static frontend; database operations require an internet connection.
 - If the database migration has not been applied, list loading and list operations will fail until it is run.
+
+## Possible future improvements
+
+These are ideas for future development, not claims that the features are already implemented:
+
+- Improve form validation and replace browser prompt/confirm dialogs with in-app dialogs.
+- Add task sorting and clearer overdue-task indicators.
+- Add optional task categories and reminders.
+- Improve accessibility, keyboard navigation, and screen-reader support.
+- Add automated tests for important task and authentication workflows.
+- Improve user-facing error messages and loading states.
 
 ## Project structure
 
@@ -76,4 +117,10 @@ The Supabase project URL and publishable key in the frontend are public client c
 
 ## License
 
-No license has been specified for this repository.
+No license has been specified for this repository. All rights and reuse permissions should be clarified by the repository owner before redistribution.
+
+---
+
+**Project:** ATF Team Warm-Up – To-Do List Web App  
+**Deployment:** https://kswisskanopoly.github.io/ATF-Todo-List/  
+**Source:** https://github.com/kswisskanopoly/ATF-Todo-List
