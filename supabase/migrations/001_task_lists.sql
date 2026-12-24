@@ -39,5 +39,28 @@ begin
 end
 $$;
 
+-- Create a default list for each account that already has tasks but no list.
+insert into public.lists (user_id, name)
+select distinct t.user_id, 'My Tasks'
+from public.tasks t
+where t.user_id is not null
+  and not exists (
+    select 1
+    from public.lists l
+    where l.user_id = t.user_id
+  );
+
+-- Preserve existing tasks by assigning any unlinked task to its owner's first list.
+update public.tasks t
+set list_id = (
+  select l.id
+  from public.lists l
+  where l.user_id = t.user_id
+  order by l.created_at asc, l.id
+  limit 1
+)
+where t.list_id is null
+  and t.user_id is not null;
+
 create index if not exists tasks_user_list_created_idx
   on public.tasks(user_id, list_id, created_at desc);
